@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax meet">
+  <rect width="400" height="120" fill="#E8C96A" opacity="0.35"/>
+  <path d="M0 120 Q80 100 160 115 T320 110 T400 118 V300 H0Z" fill="#E5D4B0"/>
+  <path d="M0 140 Q60 125 120 138 T240 132 T360 140 T400 135 V300 H0Z" fill="#DCC9A0"/>
+  <ellipse cx="200" cy="200" rx="180" ry="40" fill="#F5ECD4" opacity="0.5"/>
+</svg>

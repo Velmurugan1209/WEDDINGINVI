@@ -1,0 +1,428 @@
+import { useEffect, useState, type ReactNode } from "react";
+import {
+  CINEMATIC_COPY,
+  EVENTS,
+  GALLERY,
+  LOVE_STORY,
+  WEDDING,
+  googleCalendarUrl,
+  mapsUrl,
+} from "../../data/siteConfig";
+import { PAGE_COPY } from "../../data/engagementConfig";
+import { RsvpModal } from "../RsvpModal";
+
+const sectionClass =
+  "relative mx-auto w-full max-w-6xl px-5 py-24 md:px-10 md:py-32 lg:py-36";
+
+export function CinematicCaptions({ progress }: { progress: number }) {
+  const lines = [
+    { at: 0.02, title: PAGE_COPY.page3.title, body: PAGE_COPY.page3.caption },
+    { at: 0.2, title: PAGE_COPY.page4.title, body: PAGE_COPY.page4.caption },
+    { at: 0.38, title: PAGE_COPY.page5.title, body: PAGE_COPY.page5.caption },
+    { at: 0.52, title: PAGE_COPY.page6.title, body: PAGE_COPY.page6.caption },
+    { at: 0.72, title: "Destination", body: CINEMATIC_COPY.destination },
+  ];
+  const active = [...lines].reverse().find((l) => progress >= l.at) ?? lines[0];
+  const opacity = Math.min(1, Math.max(0.35, 1 - Math.abs(progress - active.at - 0.08) * 6));
+
+  return (
+    <div
+      className="pointer-events-none absolute inset-x-0 top-[18%] z-[20] flex justify-center px-4 md:top-[14%]"
+      style={{ opacity }}
+    >
+      <div className="max-w-lg rounded-2xl border border-ivory-warm/25 bg-midnight/40 px-6 py-4 backdrop-blur-md md:max-w-xl md:px-8 md:py-5">
+        <p className="text-[0.65rem] uppercase tracking-[0.32em] text-champagne">{active.title}</p>
+        <p className="mt-2 font-display text-lg text-ivory-warm md:text-xl">{active.body}</p>
+      </div>
+    </div>
+  );
+}
+
+export function InvitationSection() {
+  return (
+    <SectionShell id="invitation" tone="light">
+      <p className="eyebrow" data-reveal>
+        You are invited
+      </p>
+      <h2 className="section-title mt-4" data-reveal>
+        {WEDDING.groom} &amp; {WEDDING.bride}
+      </h2>
+      <p className="mt-6 max-w-2xl text-lg text-ocean-deep/85 md:text-xl" data-reveal>
+        {WEDDING.invitation}
+      </p>
+      <dl className="mt-10 grid gap-6 md:grid-cols-3" data-reveal>
+        <Meta label="Date" value={WEDDING.dateDisplay} />
+        <Meta label="Muhurtham" value={WEDDING.muhurthamTime} />
+        <Meta label="Venue" value={WEDDING.venue.name} />
+      </dl>
+      <div className="mt-10 flex flex-wrap gap-4" data-reveal>
+        <a href={googleCalendarUrl()} className="btn-luxury-outline" target="_blank" rel="noreferrer">
+          Add to calendar
+        </a>
+        <a href={mapsUrl(WEDDING.venue.mapsQuery)} className="btn-luxury-outline" target="_blank" rel="noreferrer">
+          Open maps
+        </a>
+      </div>
+    </SectionShell>
+  );
+}
+
+export function LoveStorySection() {
+  return (
+    <SectionShell id="story" tone="dark">
+      <p className="eyebrow text-champagne" data-reveal>
+        Our love story
+      </p>
+      <h2 className="section-title mt-4 text-ivory-warm" data-reveal>
+        A journey beyond the waves
+      </h2>
+      <p className="mt-6 max-w-2xl font-display text-2xl italic text-champagne/95 md:text-3xl" data-reveal>
+        &ldquo;{WEDDING.quote}&rdquo;
+      </p>
+      <div className="mt-16 grid gap-10 md:grid-cols-3">
+        {LOVE_STORY.map((m) => (
+          <article key={m.year} className="group" data-reveal>
+            <div className="overflow-hidden rounded-2xl">
+              <img
+                src={m.image}
+                alt=""
+                className="h-52 w-full object-cover transition duration-700 group-hover:scale-105"
+                loading="lazy"
+              />
+            </div>
+            <p className="mt-5 text-xs uppercase tracking-[0.28em] text-turquoise">{m.year}</p>
+            <h3 className="mt-2 font-display text-xl text-ivory-warm">{m.title}</h3>
+            <p className="mt-3 text-sm leading-relaxed text-ivory-warm/80">{m.body}</p>
+          </article>
+        ))}
+      </div>
+    </SectionShell>
+  );
+}
+
+export function CountdownSection() {
+  const target = new Date(WEDDING.dateIso).getTime();
+  const [now, setNow] = useState(Date.now());
+
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  const diff = Math.max(0, target - now);
+  const days = Math.floor(diff / 86400000);
+  const hours = Math.floor((diff / 3600000) % 24);
+  const minutes = Math.floor((diff / 60000) % 60);
+  const seconds = Math.floor((diff / 1000) % 60);
+
+  const cells = [
+    { label: "Days", value: days },
+    { label: "Hours", value: hours },
+    { label: "Minutes", value: minutes },
+    { label: "Seconds", value: seconds },
+  ];
+
+  return (
+    <SectionShell id="countdown" tone="light">
+      <p className="eyebrow" data-reveal>
+        Counting down
+      </p>
+      <h2 className="section-title mt-4" data-reveal>
+        Until we say forever
+      </h2>
+      <div className="mt-12 grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6" data-reveal>
+        {cells.map((c) => (
+          <div
+            key={c.label}
+            className="rounded-2xl border border-sand bg-ivory-warm/80 px-4 py-8 text-center shadow-luxury"
+          >
+            <p className="font-display text-4xl text-ocean-deep md:text-5xl">
+              {String(c.value).padStart(2, "0")}
+            </p>
+            <p className="mt-2 text-xs uppercase tracking-[0.24em] text-ocean/80">{c.label}</p>
+          </div>
+        ))}
+      </div>
+    </SectionShell>
+  );
+}
+
+export function EventsSection() {
+  return (
+    <SectionShell id="events" tone="cream">
+      <p className="eyebrow" data-reveal>
+        Wedding events
+      </p>
+      <h2 className="section-title mt-4" data-reveal>
+        Celebrate with us
+      </h2>
+      <div className="mt-14 space-y-8">
+        {EVENTS.map((ev, i) => (
+          <article
+            key={ev.id}
+            className={`grid gap-6 overflow-hidden rounded-3xl border border-sand/80 bg-ivory-warm/90 shadow-luxury md:grid-cols-2 ${
+              i % 2 === 1 ? "md:[direction:rtl]" : ""
+            }`}
+            data-reveal
+          >
+            <img
+              src={ev.image}
+              alt=""
+              className="h-56 w-full object-cover md:h-full md:min-h-[240px] md:[direction:ltr]"
+              loading="lazy"
+            />
+            <div className="p-8 md:[direction:ltr]">
+              <p className="text-xs uppercase tracking-[0.28em] text-champagne">{ev.date}</p>
+              <h3 className="mt-2 font-display text-2xl text-ocean-deep">{ev.title}</h3>
+              <p className="mt-2 text-sm text-ocean/90">
+                {ev.time} · {ev.venue}
+              </p>
+              <p className="mt-4 text-sm leading-relaxed text-ocean-deep/85">{ev.description}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </SectionShell>
+  );
+}
+
+export function DestinationSection() {
+  return (
+    <SectionShell id="destination" tone="dark">
+      <div className="grid items-center gap-10 md:grid-cols-2">
+        <div>
+          <p className="eyebrow text-champagne" data-reveal>
+            Destination
+          </p>
+          <h2 className="section-title mt-4 text-ivory-warm" data-reveal>
+            {WEDDING.venue.name}
+          </h2>
+          <p className="mt-4 text-ivory-warm/85" data-reveal>
+            {WEDDING.venue.address}
+          </p>
+          <p className="mt-6 text-sm leading-relaxed text-ivory-warm/75" data-reveal>
+            Madurai welcomes our families for muhurtham and celebration. Plan travel early — we
+            recommend arriving the evening before the ceremony.
+          </p>
+          <a
+            href={mapsUrl(WEDDING.venue.mapsQuery)}
+            target="_blank"
+            rel="noreferrer"
+            className="btn-luxury mt-8 inline-flex"
+            data-reveal
+          >
+            Directions
+          </a>
+        </div>
+        <div className="overflow-hidden rounded-3xl" data-reveal>
+          <img
+            src="/assets/wedding/wedding-venue.jpg"
+            alt=""
+            className="h-72 w-full object-cover md:h-[420px]"
+            loading="lazy"
+          />
+        </div>
+      </div>
+    </SectionShell>
+  );
+}
+
+export function GallerySection() {
+  const [lightbox, setLightbox] = useState<string | null>(null);
+  return (
+    <SectionShell id="gallery" tone="light">
+      <p className="eyebrow" data-reveal>
+        Gallery
+      </p>
+      <h2 className="section-title mt-4" data-reveal>
+        Moments we treasure
+      </h2>
+      <div className="mt-12 columns-1 gap-4 sm:columns-2 lg:columns-3">
+        {GALLERY.map((g) => (
+          <button
+            key={g.src}
+            type="button"
+            className="mb-4 block w-full overflow-hidden rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne"
+            onClick={() => setLightbox(g.src)}
+            data-reveal
+          >
+            <img src={g.src} alt={g.alt} className="w-full object-cover" loading="lazy" />
+          </button>
+        ))}
+      </div>
+      {lightbox && (
+        <div
+          className="fixed inset-0 z-[120] flex items-center justify-center bg-midnight/85 p-6 backdrop-blur-sm"
+          onClick={() => setLightbox(null)}
+          role="dialog"
+          aria-modal
+        >
+          <img src={lightbox} alt="" className="max-h-[90vh] max-w-full rounded-lg object-contain" />
+        </div>
+      )}
+    </SectionShell>
+  );
+}
+
+export function RsvpSection() {
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [attending, setAttending] = useState<"yes" | "no">("yes");
+  const [guests, setGuests] = useState("1");
+  const [message, setMessage] = useState("");
+  const [submitted, setSubmitted] = useState(false);
+
+  return (
+    <SectionShell id="rsvp" tone="cream">
+      <p className="eyebrow" data-reveal>
+        RSVP
+      </p>
+      <h2 className="section-title mt-4" data-reveal>
+        Share your blessings
+      </h2>
+      <p className="mt-4 max-w-xl text-ocean-deep/85" data-reveal>
+        This form saves your response locally in the browser only — there is no server backend yet.
+        We will confirm by phone or message. For urgent updates, use the maps link above.
+      </p>
+
+      {submitted ? (
+        <p className="mt-10 font-display text-2xl text-champagne" data-reveal>
+          நன்றி — thank you, {name || "friend"}. We cannot wait to see you!
+        </p>
+      ) : (
+        <form
+          className="mt-10 max-w-xl space-y-5"
+          onSubmit={(e) => {
+            e.preventDefault();
+            setSubmitted(true);
+          }}
+          data-reveal
+        >
+          <Field label="Your name">
+            <input required value={name} onChange={(e) => setName(e.target.value)} className="field" />
+          </Field>
+          <Field label="Email or phone">
+            <input
+              required
+              type="text"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="field"
+            />
+          </Field>
+          <Field label="Attending?">
+            <select
+              value={attending}
+              onChange={(e) => setAttending(e.target.value as "yes" | "no")}
+              className="field"
+            >
+              <option value="yes">Joyfully attending</option>
+              <option value="no">Sending love from afar</option>
+            </select>
+          </Field>
+          {attending === "yes" && (
+            <Field label="Number of guests">
+              <select value={guests} onChange={(e) => setGuests(e.target.value)} className="field">
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <option key={n} value={n}>
+                    {n}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          )}
+          <Field label="Message (optional)">
+            <textarea
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              className="field min-h-[100px]"
+            />
+          </Field>
+          <button type="submit" className="btn-luxury w-full md:w-auto">
+            Send response
+          </button>
+        </form>
+      )}
+
+      <button type="button" className="btn-luxury-outline mt-6" onClick={() => setOpen(true)}>
+        Classic RSVP modal
+      </button>
+      <RsvpModal open={open} onClose={() => setOpen(false)} />
+    </SectionShell>
+  );
+}
+
+export function FinaleSection({ onRsvp }: { onRsvp: () => void }) {
+  return (
+    <section id="finale" className="relative min-h-[85vh] overflow-hidden">
+      <img
+        src="/assets/sky/sky-sunset.jpg"
+        alt=""
+        className="absolute inset-0 h-full w-full object-cover"
+        loading="lazy"
+      />
+      <div className="absolute inset-0 bg-gradient-to-t from-midnight/90 via-ocean-deep/50 to-transparent" />
+      <div className="relative z-10 flex min-h-[85vh] flex-col items-center justify-end px-6 pb-24 text-center md:pb-32">
+        <div className="flex items-end justify-center gap-2 md:gap-4">
+          <img
+            src="/assets/characters/groom.png"
+            alt=""
+            className="h-[38vh] max-h-[360px] w-auto object-contain drop-shadow-2xl"
+          />
+          <img
+            src="/assets/characters/bride.png"
+            alt=""
+            className="h-[38vh] max-h-[360px] w-auto object-contain drop-shadow-2xl"
+          />
+        </div>
+        <p className="mt-10 font-display text-2xl text-ivory-warm md:text-4xl" data-reveal>
+          {CINEMATIC_COPY.finale}
+        </p>
+        <button type="button" onClick={onRsvp} className="btn-luxury mt-10" data-reveal>
+          RSVP
+        </button>
+      </div>
+    </section>
+  );
+}
+
+function SectionShell({
+  id,
+  tone,
+  children,
+}: {
+  id: string;
+  tone: "light" | "dark" | "cream";
+  children: ReactNode;
+}) {
+  const bg =
+    tone === "dark"
+      ? "bg-midnight text-ivory-warm"
+      : tone === "cream"
+        ? "bg-sand/30 text-ocean-deep"
+        : "bg-ivory-warm text-ocean-deep";
+  return (
+    <section id={id} className={`${bg} border-t border-white/10`}>
+      <div className={sectionClass}>{children}</div>
+    </section>
+  );
+}
+
+function Meta({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <dt className="text-xs uppercase tracking-[0.24em] text-champagne">{label}</dt>
+      <dd className="mt-2 font-display text-lg">{value}</dd>
+    </div>
+  );
+}
+
+function Field({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <label className="block text-sm">
+      <span className="mb-1 block text-xs uppercase tracking-[0.2em] text-ocean/80">{label}</span>
+      {children}
+    </label>
+  );
+}
