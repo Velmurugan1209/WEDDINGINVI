@@ -219,6 +219,125 @@
   animation-direction: reverse;
 }
 
+/* Enter our story — natural underwater photo/video + caustic motion */
+@keyframes story-sea-kenburns {
+  0% {
+    transform: scale(1.06) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.12) translate3d(-1.2%, -0.6%, 0);
+  }
+  100% {
+    transform: scale(1.07) translate3d(0.8%, 0.4%, 0);
+  }
+}
+
+@keyframes story-caustics-shift {
+  0% {
+    transform: translate3d(-2%, 0, 0) scale(1.1);
+    opacity: 0.32;
+  }
+  50% {
+    transform: translate3d(2%, -1%, 0) scale(1.14);
+    opacity: 0.48;
+  }
+  100% {
+    transform: translate3d(-1%, 1%, 0) scale(1.11);
+    opacity: 0.36;
+  }
+}
+
+@keyframes story-rays-pulse {
+  0%,
+  100% {
+    opacity: 0.22;
+  }
+  50% {
+    opacity: 0.38;
+  }
+}
+
+@keyframes story-bubbles-rise {
+  0% {
+    transform: translateY(8%);
+    opacity: 0.15;
+  }
+  100% {
+    transform: translateY(-12%);
+    opacity: 0.35;
+  }
+}
+
+.story-sea-motion-off .story-sea-photo {
+  animation: none !important;
+}
+
+.story-sea-media-wrap {
+  position: absolute;
+  inset: -4%;
+  overflow: hidden;
+}
+
+.story-sea-photo {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+  animation: story-sea-kenburns 28s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+/* Enter our story — full-screen video or image, native resolution cover */
+.story-ocean-gif {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  min-height: 100%;
+  min-width: 100%;
+  object-fit: cover;
+  object-position: center center;
+  image-rendering: auto;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  transform: translateZ(0);
+}
+
+.story-sea-caustics {
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.9 0 0 0 0 0.95 0 0 0 0 1 0 0 0 0.45 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 140% 140%;
+  mix-blend-mode: soft-light;
+  animation: story-caustics-shift 14s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+.story-sea-rays {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(
+    168deg,
+    rgba(255, 255, 255, 0.38) 0%,
+    rgba(255, 255, 255, 0.08) 22%,
+    transparent 48%
+  );
+  animation: story-rays-pulse 9s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.story-sea-bubbles {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle at 12% 88%, rgba(255, 255, 255, 0.35) 0 1px, transparent 2px),
+    radial-gradient(circle at 88% 80%, rgba(255, 255, 255, 0.28) 0 1px, transparent 2px),
+    radial-gradient(circle at 72% 92%, rgba(255, 255, 255, 0.22) 0 1px, transparent 2px);
+  background-size: 100% 100%;
+  animation: story-bubbles-rise 18s linear infinite;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
 .story-sparkle {
   box-shadow: 0 0 8px rgba(255, 220, 180, 0.95);
   animation: float-soft 3.5s ease-in-out infinite;

@@ -9,11 +9,10 @@ type Props = {
   onNavigate: (id: string) => void;
 };
 
-const FULL_LINKS = [
+/** Enter our story — Story, Gallery, RSVP only */
+const STORY_LINKS = [
   { id: "story", label: "Story" },
-  { id: "events", label: "Events" },
   { id: "gallery", label: "Gallery" },
-  { id: "destination", label: "Location" },
   { id: "rsvp", label: "RSVP" },
 ] as const;
 
@@ -25,7 +24,7 @@ const INVITE_LINKS = [
 
 export function LuxuryNav({ active, mode, onNavigate }: Props) {
   const invite = mode === "invite";
-  const links = invite ? INVITE_LINKS : FULL_LINKS;
+  const links = invite ? INVITE_LINKS : STORY_LINKS;
 
   return (
     <header className="fixed inset-x-0 top-0 z-[90] flex justify-center px-4 pt-4 md:px-8">
@@ -39,14 +38,14 @@ export function LuxuryNav({ active, mode, onNavigate }: Props) {
       >
         <button
           type="button"
-          onClick={() => onNavigate("invitation")}
+          onClick={() => onNavigate(invite ? "invitation" : "story")}
           className={`font-display text-sm font-medium tracking-[0.28em] md:text-base ${
             invite ? "text-[#102E3F] [text-shadow:0_0_16px_rgba(255,251,245,0.9)]" : "text-ivory-warm"
           }`}
         >
           {WEDDING.groom} <span className="text-[#8A6530]">&amp;</span> {WEDDING.bride}
         </button>
-        <ul className={`flex items-center gap-4 md:gap-6 ${invite ? "" : "hidden md:flex"}`}>
+        <ul className="flex items-center gap-3 sm:gap-4 md:gap-6">
           {links.map((l) => (
             <li key={l.id}>
               <button
@@ -67,15 +66,6 @@ export function LuxuryNav({ active, mode, onNavigate }: Props) {
             </li>
           ))}
         </ul>
-        {!invite && (
-          <button
-            type="button"
-            onClick={() => onNavigate("rsvp")}
-            className="rounded-full border border-champagne/50 px-3 py-1.5 text-[0.65rem] uppercase tracking-[0.2em] text-champagne transition hover:bg-champagne/15 md:px-4"
-          >
-            RSVP
-          </button>
-        )}
         {invite && <span className="w-14 md:w-16" aria-hidden />}
       </nav>
     </header>

@@ -49,6 +49,25 @@ export const inviteNameMetaValueClassName =
 export const inviteNameButtonClassName =
   "inline-flex rounded-full border border-ivory-warm/55 bg-white/10 px-6 py-3 text-xs font-medium uppercase tracking-[0.24em] text-ivory-warm backdrop-blur-sm transition hover:border-champagne hover:bg-white/18 hover:text-[#FFFDF8] [text-shadow:0_1px_8px_rgba(0,0,0,0.45)]";
 
+/** Enter our story — ivory & gold on ocean video */
+export const storyOceanEyebrowClassName = inviteNameEyebrowClassName;
+
+export const storyOceanTitleClassName = `text-ivory-warm ${inviteNameTitleClassName}`;
+
+export const storyOceanSectionTitleClassName = `section-title mt-4 ${storyOceanTitleClassName}`;
+
+export const storyOceanQuoteClassName =
+  "mt-6 max-w-2xl font-display text-2xl italic text-[#FFF9F0] md:text-3xl [text-shadow:0_2px_22px_rgba(0,0,0,0.75),0_0_1px_rgba(0,0,0,0.85)]";
+
+export const storyOceanBodyClassName =
+  "text-lg leading-[1.9] text-[#FFF9F0] md:text-xl md:leading-[1.85] [text-shadow:0_1px_18px_rgba(0,0,0,0.7),0_0_1px_rgba(0,0,0,0.85)]";
+
+export const storyOceanMutedClassName =
+  "text-[#FFF9F0]/90 [text-shadow:0_1px_14px_rgba(0,0,0,0.65)]";
+
+export const storyOceanPanelClassName =
+  "rounded-3xl border border-white/25 bg-ocean-deep/55 px-8 py-10 shadow-[0_20px_56px_rgba(0,0,0,0.42)] backdrop-blur-md md:px-12 md:py-12";
+
 export const inviteCardGlassClassName =
   "mx-auto w-full max-w-3xl rounded-3xl border border-champagne/45 bg-ivory-warm/92 px-8 py-12 shadow-luxury backdrop-blur-md md:px-14 md:py-16";
 

@@ -4,6 +4,7 @@ import {
   EVENTS,
   GALLERY,
   LOVE_STORY,
+  LOVE_STORY_PARAGRAPHS,
   WEDDING,
   weddingVenueMapsUrl,
 } from "../../data/siteConfig";
@@ -19,6 +20,12 @@ import {
   inviteNameEyebrowClassName,
   inviteNameTitleClassName,
   invitePanelGlassClassName,
+  storyOceanBodyClassName,
+  storyOceanEyebrowClassName,
+  storyOceanMutedClassName,
+  storyOceanPanelClassName,
+  storyOceanQuoteClassName,
+  storyOceanSectionTitleClassName,
 } from "./InviteCard";
 
 const inviteCardSubtextClassName = `${inviteNameBodyClassName} text-sm`;
@@ -55,34 +62,64 @@ export function CinematicCaptions({ progress }: { progress: number }) {
   );
 }
 
-export function LoveStorySection() {
+export function LoveStorySection({ storyFlow = false }: { storyFlow?: boolean }) {
   return (
-    <SectionShell id="story" tone="dark">
-      <p className="eyebrow text-champagne" data-reveal>
+    <SectionShell id="story" tone={storyFlow ? "sea" : "dark"} storyFlow={storyFlow}>
+      <div
+        className={
+          storyFlow
+            ? "mx-auto flex min-h-[min(85dvh,820px)] max-w-3xl flex-col justify-center bg-transparent pt-24 md:pt-28"
+            : undefined
+        }
+      >
+      <p
+        className={storyFlow ? `eyebrow ${storyOceanEyebrowClassName}` : "eyebrow text-champagne"}
+        {...(storyFlow ? {} : { "data-reveal": true })}
+      >
         Our love story
       </p>
-      <h2 className="section-title mt-4 text-ivory-warm" data-reveal>
+      <h2
+        className={storyFlow ? storyOceanSectionTitleClassName : "section-title mt-4 text-ivory-warm"}
+        {...(storyFlow ? {} : { "data-reveal": true })}
+      >
         A journey beyond the waves
       </h2>
-      <p className="mt-6 max-w-2xl font-display text-2xl italic text-champagne/95 md:text-3xl" data-reveal>
+      <p
+        className={
+          storyFlow
+            ? storyOceanQuoteClassName
+            : "mt-6 max-w-2xl font-display text-2xl italic text-champagne/95 md:text-3xl"
+        }
+        {...(storyFlow ? {} : { "data-reveal": true })}
+      >
         &ldquo;{WEDDING.quote}&rdquo;
       </p>
-      <div className="mt-16 grid gap-10 md:grid-cols-3">
-        {LOVE_STORY.map((m) => (
-          <article key={m.year} className="group" data-reveal>
-            <div className="overflow-hidden rounded-2xl">
-              <img
-                src={m.image}
-                alt=""
-                className="h-52 w-full object-cover transition duration-700 group-hover:scale-105"
-                loading="lazy"
-              />
-            </div>
-            <p className="mt-5 text-xs uppercase tracking-[0.28em] text-turquoise">{m.year}</p>
-            <h3 className="mt-2 font-display text-xl text-ivory-warm">{m.title}</h3>
-            <p className="mt-3 text-sm leading-relaxed text-ivory-warm/80">{m.body}</p>
-          </article>
-        ))}
+
+      {storyFlow ? (
+        <div className={`mt-12 space-y-8 md:mt-14 ${storyOceanBodyClassName}`}>
+          {LOVE_STORY_PARAGRAPHS.map((paragraph, i) => (
+            <p key={i}>{paragraph}</p>
+          ))}
+        </div>
+      ) : (
+        <div className="mt-16 grid gap-10 md:grid-cols-3">
+          {LOVE_STORY.map((m) => (
+            <article key={m.year} className="group" data-reveal>
+              <div className="overflow-hidden rounded-2xl">
+                <img
+                  src={m.image}
+                  alt=""
+                  className="h-52 w-full object-cover transition duration-700 group-hover:scale-105"
+                  loading="lazy"
+                />
+              </div>
+              <p className="mt-5 text-xs uppercase tracking-[0.28em] text-turquoise">{m.year}</p>
+              <h3 className="mt-2 font-display text-xl text-ivory-warm">{m.title}</h3>
+              <p className="mt-3 text-sm leading-relaxed text-ivory-warm/80">{m.body}</p>
+            </article>
+          ))}
+        </div>
+      )}
       </div>
     </SectionShell>
   );
@@ -300,24 +337,34 @@ export function DestinationSection({ inviteFlow = false }: { inviteFlow?: boolea
   );
 }
 
-export function GallerySection() {
+export function GallerySection({ storyFlow = false }: { storyFlow?: boolean }) {
   const [lightbox, setLightbox] = useState<string | null>(null);
   return (
-    <SectionShell id="gallery" tone="light">
-      <p className="eyebrow" data-reveal>
-        Gallery
-      </p>
-      <h2 className="section-title mt-4" data-reveal>
-        Moments we treasure
-      </h2>
-      <div className="mt-12 columns-1 gap-4 sm:columns-2 lg:columns-3">
+    <SectionShell id="gallery" tone={storyFlow ? "sea" : "light"} storyFlow={storyFlow}>
+      {storyFlow && (
+        <div className="mx-auto mb-8 max-w-3xl bg-transparent">
+          <p className={`eyebrow ${storyOceanEyebrowClassName}`}>Gallery</p>
+          <h2 className={storyOceanSectionTitleClassName}>Moments we treasure</h2>
+        </div>
+      )}
+      {!storyFlow && (
+        <>
+          <p className="eyebrow" data-reveal>
+            Gallery
+          </p>
+          <h2 className="section-title mt-4" data-reveal>
+            Moments we treasure
+          </h2>
+        </>
+      )}
+      <div className={`columns-1 gap-4 sm:columns-2 lg:columns-3 ${storyFlow ? "mt-4" : "mt-12"}`}>
         {GALLERY.map((g) => (
           <button
             key={g.src}
             type="button"
-            className="mb-4 block w-full overflow-hidden rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne"
+            className="mb-4 block w-full overflow-hidden rounded-2xl ring-1 ring-white/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne"
             onClick={() => setLightbox(g.src)}
-            data-reveal
+            {...(storyFlow ? {} : { "data-reveal": true })}
           >
             <img src={g.src} alt={g.alt} className="w-full object-cover" loading="lazy" />
           </button>
@@ -337,7 +384,7 @@ export function GallerySection() {
   );
 }
 
-export function RsvpSection() {
+export function RsvpSection({ storyFlow = false }: { storyFlow?: boolean }) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -347,14 +394,24 @@ export function RsvpSection() {
   const [submitted, setSubmitted] = useState(false);
 
   return (
-    <SectionShell id="rsvp" tone="cream">
-      <p className="eyebrow" data-reveal>
+    <SectionShell id="rsvp" tone={storyFlow ? "sea" : "cream"} storyFlow={storyFlow}>
+      <div className={storyFlow ? `mx-auto max-w-xl ${storyOceanPanelClassName}` : ""}>
+      <p
+        className={storyFlow ? `eyebrow ${storyOceanEyebrowClassName}` : "eyebrow"}
+        {...(storyFlow ? {} : { "data-reveal": true })}
+      >
         RSVP
       </p>
-      <h2 className="section-title mt-4" data-reveal>
+      <h2
+        className={storyFlow ? storyOceanSectionTitleClassName : "section-title mt-4"}
+        {...(storyFlow ? {} : { "data-reveal": true })}
+      >
         Share your blessings
       </h2>
-      <p className="mt-4 max-w-xl text-ocean-deep/85" data-reveal>
+      <p
+        className={`mt-4 max-w-xl ${storyFlow ? storyOceanMutedClassName : "text-ocean-deep/85"}`}
+        {...(storyFlow ? {} : { "data-reveal": true })}
+      >
         This form saves your response locally in the browser only — there is no server backend yet.
         We will confirm by phone or message. For urgent updates, use the maps link above.
       </p>
@@ -372,10 +429,10 @@ export function RsvpSection() {
           }}
           data-reveal
         >
-          <Field label="Your name">
+          <Field label="Your name" storyFlow={storyFlow}>
             <input required value={name} onChange={(e) => setName(e.target.value)} className="field" />
           </Field>
-          <Field label="Email or phone">
+          <Field label="Email or phone" storyFlow={storyFlow}>
             <input
               required
               type="text"
@@ -384,7 +441,7 @@ export function RsvpSection() {
               className="field"
             />
           </Field>
-          <Field label="Attending?">
+          <Field label="Attending?" storyFlow={storyFlow}>
             <select
               value={attending}
               onChange={(e) => setAttending(e.target.value as "yes" | "no")}
@@ -395,7 +452,7 @@ export function RsvpSection() {
             </select>
           </Field>
           {attending === "yes" && (
-            <Field label="Number of guests">
+            <Field label="Number of guests" storyFlow={storyFlow}>
               <select value={guests} onChange={(e) => setGuests(e.target.value)} className="field">
                 {[1, 2, 3, 4, 5].map((n) => (
                   <option key={n} value={n}>
@@ -405,7 +462,7 @@ export function RsvpSection() {
               </select>
             </Field>
           )}
-          <Field label="Message (optional)">
+          <Field label="Message (optional)" storyFlow={storyFlow}>
             <textarea
               value={message}
               onChange={(e) => setMessage(e.target.value)}
@@ -422,6 +479,7 @@ export function RsvpSection() {
         Classic RSVP modal
       </button>
       <RsvpModal open={open} onClose={() => setOpen(false)} />
+      </div>
     </SectionShell>
   );
 }
@@ -464,13 +522,23 @@ function SectionShell({
   id,
   tone,
   seamless = false,
+  storyFlow = false,
   children,
 }: {
   id: string;
-  tone: "light" | "dark" | "cream" | "transparent";
+  tone: "light" | "dark" | "cream" | "transparent" | "sea";
   seamless?: boolean;
+  storyFlow?: boolean;
   children: ReactNode;
 }) {
+  if (storyFlow || tone === "sea") {
+    return (
+      <section id={id} className="scroll-mt-28 border-0 bg-transparent text-ivory-warm">
+        <div className={sectionClass}>{children}</div>
+      </section>
+    );
+  }
+
   const bg =
     tone === "dark"
       ? "bg-midnight text-ivory-warm"
@@ -489,10 +557,24 @@ function SectionShell({
   );
 }
 
-function Field({ label, children }: { label: string; children: ReactNode }) {
+function Field({
+  label,
+  children,
+  storyFlow = false,
+}: {
+  label: string;
+  children: ReactNode;
+  storyFlow?: boolean;
+}) {
   return (
     <label className="block text-sm">
-      <span className="mb-1 block text-xs uppercase tracking-[0.2em] text-ocean/80">{label}</span>
+      <span
+        className={`mb-1 block text-xs uppercase tracking-[0.2em] ${
+          storyFlow ? "text-champagne [text-shadow:0_1px_10px_rgba(0,0,0,0.55)]" : "text-ocean/80"
+        }`}
+      >
+        {label}
+      </span>
       {children}
     </label>
   );

@@ -39,7 +39,7 @@ export const WEDDING = {
   introLine: "Across the tides of time…",
   dateIso: "2027-02-10T09:30:00+05:30",
   ceremonyEndIso: "2027-02-10T10:30:00+05:30",
-  dateDisplay: "Tuesday, 10 February 2027",
+  dateDisplay: "Wednesday, 10 February 2027",
   muhurthamTime: "Muhurtham · 9:30 – 10:30 AM IST",
   taglineTamil: "அன்பும் அருச்சனையும்",
   venue: {
