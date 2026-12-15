@@ -5,14 +5,31 @@ import {
   GALLERY,
   LOVE_STORY,
   WEDDING,
-  googleCalendarUrl,
-  mapsUrl,
+  weddingVenueMapsUrl,
 } from "../../data/siteConfig";
 import { PAGE_COPY } from "../../data/engagementConfig";
 import { RsvpModal } from "../RsvpModal";
+import {
+  InviteCard,
+  inviteCardButtonClassName,
+  inviteEventDateClassName,
+  inviteTransparentPanelClassName,
+  inviteEventStatusClassName,
+  inviteNameBodyClassName,
+  inviteNameEyebrowClassName,
+  inviteNameTitleClassName,
+  invitePanelGlassClassName,
+} from "./InviteCard";
+
+const inviteCardSubtextClassName = `${inviteNameBodyClassName} text-sm`;
+import { WeddingCountdown } from "./WeddingCountdown";
 
 const sectionClass =
   "relative mx-auto w-full max-w-6xl px-5 py-24 md:px-10 md:py-32 lg:py-36";
+
+/** Tighter vertical rhythm on invite parallax flow — no visual “page breaks” */
+const inviteSectionClass =
+  "relative mx-auto w-full max-w-6xl scroll-mt-28 px-5 py-10 md:px-10 md:py-14";
 
 export function CinematicCaptions({ progress }: { progress: number }) {
   const lines = [
@@ -35,35 +52,6 @@ export function CinematicCaptions({ progress }: { progress: number }) {
         <p className="mt-2 font-display text-lg text-ivory-warm md:text-xl">{active.body}</p>
       </div>
     </div>
-  );
-}
-
-export function InvitationSection() {
-  return (
-    <SectionShell id="invitation" tone="light">
-      <p className="eyebrow" data-reveal>
-        You are invited
-      </p>
-      <h2 className="section-title mt-4" data-reveal>
-        {WEDDING.groom} &amp; {WEDDING.bride}
-      </h2>
-      <p className="mt-6 max-w-2xl text-lg text-ocean-deep/85 md:text-xl" data-reveal>
-        {WEDDING.invitation}
-      </p>
-      <dl className="mt-10 grid gap-6 md:grid-cols-3" data-reveal>
-        <Meta label="Date" value={WEDDING.dateDisplay} />
-        <Meta label="Muhurtham" value={WEDDING.muhurthamTime} />
-        <Meta label="Venue" value={WEDDING.venue.name} />
-      </dl>
-      <div className="mt-10 flex flex-wrap gap-4" data-reveal>
-        <a href={googleCalendarUrl()} className="btn-luxury-outline" target="_blank" rel="noreferrer">
-          Add to calendar
-        </a>
-        <a href={mapsUrl(WEDDING.venue.mapsQuery)} className="btn-luxury-outline" target="_blank" rel="noreferrer">
-          Open maps
-        </a>
-      </div>
-    </SectionShell>
   );
 }
 
@@ -147,37 +135,92 @@ export function CountdownSection() {
   );
 }
 
-export function EventsSection() {
+export function EventsSection({ inviteFlow = false }: { inviteFlow?: boolean }) {
   return (
-    <SectionShell id="events" tone="cream">
-      <p className="eyebrow" data-reveal>
-        Wedding events
-      </p>
-      <h2 className="section-title mt-4" data-reveal>
-        Celebrate with us
-      </h2>
-      <div className="mt-14 space-y-8">
+    <SectionShell id="events" tone={inviteFlow ? "transparent" : "cream"} seamless={inviteFlow}>
+      {!inviteFlow && (
+        <>
+          <p className="eyebrow" data-reveal>
+            Wedding events
+          </p>
+          <h2 className="section-title mt-4" data-reveal>
+            Celebrate with us
+          </h2>
+        </>
+      )}
+      {inviteFlow && (
+        <div
+          className={`mx-auto mb-8 max-w-lg rounded-2xl px-6 py-5 text-center md:mb-10 ${inviteTransparentPanelClassName}`}
+        >
+          <p className={inviteNameEyebrowClassName}>Event details</p>
+          <div className="mx-auto mt-4 h-px w-20 bg-gradient-to-r from-transparent via-[#C6A36A] to-transparent" />
+        </div>
+      )}
+      <div className={`mx-auto max-w-6xl space-y-8 ${inviteFlow ? "" : "mt-14"}`}>
         {EVENTS.map((ev, i) => (
           <article
             key={ev.id}
-            className={`grid gap-6 overflow-hidden rounded-3xl border border-sand/80 bg-ivory-warm/90 shadow-luxury md:grid-cols-2 ${
-              i % 2 === 1 ? "md:[direction:rtl]" : ""
-            }`}
-            data-reveal
+            className={`grid overflow-hidden rounded-3xl md:grid-cols-2 md:min-h-[calc(240px+10cm)] ${
+              inviteFlow
+                ? `border border-white/40 shadow-[0_20px_56px_-18px_rgba(12,22,36,0.42)]`
+                : "border border-sand/80 bg-ivory-warm/95 shadow-luxury"
+            } ${i % 2 === 1 ? "md:[direction:rtl]" : ""}`}
+            {...(inviteFlow ? {} : { "data-reveal": true })}
           >
-            <img
-              src={ev.image}
-              alt=""
-              className="h-56 w-full object-cover md:h-full md:min-h-[240px] md:[direction:ltr]"
-              loading="lazy"
-            />
-            <div className="p-8 md:[direction:ltr]">
-              <p className="text-xs uppercase tracking-[0.28em] text-champagne">{ev.date}</p>
-              <h3 className="mt-2 font-display text-2xl text-ocean-deep">{ev.title}</h3>
-              <p className="mt-2 text-sm text-ocean/90">
-                {ev.time} · {ev.venue}
+            <div className="relative min-h-[calc(200px+10cm)] md:min-h-[calc(240px+10cm)] md:[direction:ltr]">
+              <img
+                src={ev.image}
+                alt=""
+                className="absolute inset-0 h-full w-full object-cover"
+                loading="lazy"
+              />
+            </div>
+            <div
+              className={`flex flex-col justify-center p-8 md:p-10 md:[direction:ltr] ${
+                inviteFlow ? `${invitePanelGlassClassName} md:border-l md:border-white/30` : ""
+              }`}
+            >
+              {ev.statusLabel && (
+                <p
+                  className={
+                    inviteFlow
+                      ? inviteEventStatusClassName
+                      : "text-[0.65rem] font-medium uppercase tracking-[0.28em] text-turquoise"
+                  }
+                >
+                  {ev.statusLabel}
+                </p>
+              )}
+              <p
+                className={`${
+                  inviteFlow ? inviteEventDateClassName : "text-xs uppercase tracking-[0.28em] text-champagne"
+                } ${ev.statusLabel ? "mt-2" : ""}`}
+              >
+                {ev.date}
               </p>
-              <p className="mt-4 text-sm leading-relaxed text-ocean-deep/85">{ev.description}</p>
+              <h3
+                className={`mt-2 font-display text-2xl md:text-[1.65rem] ${
+                  inviteFlow
+                    ? `font-semibold ${inviteNameTitleClassName}`
+                    : "text-ocean-deep"
+                }`}
+              >
+                {ev.title}
+              </h3>
+              <p
+                className={`mt-2 leading-snug ${
+                  inviteFlow ? inviteCardSubtextClassName : "text-sm text-ocean/90"
+                }`}
+              >
+                {ev.logistics}
+              </p>
+              <p
+                className={`mt-4 leading-relaxed ${
+                  inviteFlow ? inviteCardSubtextClassName : "text-sm text-ocean-deep/85"
+                }`}
+              >
+                {ev.description}
+              </p>
             </div>
           </article>
         ))}
@@ -186,7 +229,37 @@ export function EventsSection() {
   );
 }
 
-export function DestinationSection() {
+export function DestinationSection({ inviteFlow = false }: { inviteFlow?: boolean }) {
+  if (inviteFlow) {
+    return (
+      <SectionShell id="destination" tone="transparent" seamless>
+        <WeddingCountdown />
+        <InviteCard onParallax>
+          <p className={`text-center ${inviteNameEyebrowClassName}`}>Location</p>
+          <h2 className={`section-title mt-4 text-center font-semibold ${inviteNameTitleClassName}`}>
+            {WEDDING.venue.name}
+          </h2>
+          <div className="mx-auto mt-6 h-px w-24 bg-gradient-to-r from-transparent via-champagne/90 to-transparent" />
+          <p className={`mt-8 text-center ${inviteNameBodyClassName}`}>{WEDDING.venue.address}</p>
+          <p className={`mt-6 text-center ${inviteCardSubtextClassName}`}>
+            Our families welcome you at KVD Mahal for muhurtham and celebration. We recommend arriving
+            the evening before the ceremony.
+          </p>
+          <div className="mt-10 flex justify-center">
+            <a
+              href={weddingVenueMapsUrl()}
+              target="_blank"
+              rel="noreferrer"
+              className={inviteCardButtonClassName}
+            >
+              Open maps
+            </a>
+          </div>
+        </InviteCard>
+      </SectionShell>
+    );
+  }
+
   return (
     <SectionShell id="destination" tone="dark">
       <div className="grid items-center gap-10 md:grid-cols-2">
@@ -201,11 +274,11 @@ export function DestinationSection() {
             {WEDDING.venue.address}
           </p>
           <p className="mt-6 text-sm leading-relaxed text-ivory-warm/75" data-reveal>
-            Madurai welcomes our families for muhurtham and celebration. Plan travel early — we
-            recommend arriving the evening before the ceremony.
+            Our families welcome you at KVD Mahal for muhurtham and celebration. Plan travel early —
+            we recommend arriving the evening before the ceremony.
           </p>
           <a
-            href={mapsUrl(WEDDING.venue.mapsQuery)}
+            href={weddingVenueMapsUrl()}
             target="_blank"
             rel="noreferrer"
             className="btn-luxury mt-8 inline-flex"
@@ -390,31 +463,29 @@ export function FinaleSection({ onRsvp }: { onRsvp: () => void }) {
 function SectionShell({
   id,
   tone,
+  seamless = false,
   children,
 }: {
   id: string;
-  tone: "light" | "dark" | "cream";
+  tone: "light" | "dark" | "cream" | "transparent";
+  seamless?: boolean;
   children: ReactNode;
 }) {
   const bg =
     tone === "dark"
       ? "bg-midnight text-ivory-warm"
-      : tone === "cream"
-        ? "bg-sand/30 text-ocean-deep"
-        : "bg-ivory-warm text-ocean-deep";
+      : tone === "transparent"
+        ? "bg-transparent text-ocean-deep"
+        : tone === "cream"
+          ? "bg-sand/30 text-ocean-deep"
+          : "bg-ivory-warm text-ocean-deep";
   return (
-    <section id={id} className={`${bg} border-t border-white/10`}>
-      <div className={sectionClass}>{children}</div>
+    <section
+      id={id}
+      className={`${bg} ${seamless ? "border-0" : "border-t border-white/10"}`}
+    >
+      <div className={seamless ? inviteSectionClass : sectionClass}>{children}</div>
     </section>
-  );
-}
-
-function Meta({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <dt className="text-xs uppercase tracking-[0.24em] text-champagne">{label}</dt>
-      <dd className="mt-2 font-display text-lg">{value}</dd>
-    </div>
   );
 }
 

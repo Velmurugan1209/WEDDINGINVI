@@ -1,13 +1,16 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { preloadInviteParallax } from "../../utils/preloadInviteParallax";
 import { bindLenisScrollTrigger, revealOnScroll } from "../../animations/scrollAnimations";
 import { heroExitTimeline } from "../../animations/transitionAnimations";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 import { CinematicStage } from "../cinematic/CinematicStage";
 import { AudioToggle } from "./AudioToggle";
 import { HeroOpening } from "./HeroOpening";
+import { InvitationSection } from "./InvitationSection";
+import { InviteTempleBackdrop } from "./InviteTempleBackdrop";
 import { LuxuryNav } from "./LuxuryNav";
 import {
   CountdownSection,
@@ -16,7 +19,6 @@ import {
   EventsSection,
   FinaleSection,
   GallerySection,
-  InvitationSection,
   LoveStorySection,
   RsvpSection,
 } from "./WeddingSections";
@@ -30,28 +32,67 @@ export function LuxuryWeddingSite() {
   const [storyOpen, setStoryOpen] = useState(false);
   const [cinematicProgress, setCinematicProgress] = useState(0);
   const [activeSection, setActiveSection] = useState("hero");
+  const [navMode, setNavMode] = useState<"full" | "invite">("full");
   const reducedMotion = usePrefersReducedMotion();
+  const inviteOnly = navMode === "invite";
 
   const scrollTo = useCallback((id: string) => {
     const el = document.getElementById(id);
     if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
   }, []);
 
+  const dismissHero = useCallback(
+    (onDismissed: () => void) => {
+      const hero = heroRef.current;
+      if (!hero) return;
+      if (reducedMotion) {
+        setHeroVisible(false);
+        onDismissed();
+        return;
+      }
+      heroExitTimeline(hero, () => {
+        setHeroVisible(false);
+        onDismissed();
+      });
+    },
+    [reducedMotion],
+  );
+
+  const showWeddingDetails = useCallback(() => {
+    const beginInvite = () => {
+      setNavMode("invite");
+      setActiveSection("invitation");
+      const hero = heroRef.current;
+      if (!hero) return;
+      if (reducedMotion) {
+        setHeroVisible(false);
+        scrollTo("invitation");
+        return;
+      }
+      heroExitTimeline(hero, () => {
+        setHeroVisible(false);
+        scrollTo("invitation");
+      });
+    };
+    void preloadInviteParallax().then(() => {
+      beginInvite();
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => ScrollTrigger.refresh());
+      });
+    });
+  }, [reducedMotion, scrollTo]);
+
+  useEffect(() => {
+    void preloadInviteParallax();
+  }, []);
+
   const enterStory = useCallback(() => {
-    const hero = heroRef.current;
-    if (!hero) return;
-    if (reducedMotion) {
-      setHeroVisible(false);
-      setStoryOpen(true);
-      scrollTo("cinematic");
-      return;
-    }
-    heroExitTimeline(hero, () => {
-      setHeroVisible(false);
+    dismissHero(() => {
+      setNavMode("full");
       setStoryOpen(true);
       scrollTo("cinematic");
     });
-  }, [reducedMotion, scrollTo]);
+  }, [dismissHero, scrollTo]);
 
   useLayoutEffect(() => {
     const root = rootRef.current;
@@ -80,7 +121,7 @@ export function LuxuryWeddingSite() {
     let progressSt: ScrollTrigger | undefined;
     let pinSt: ScrollTrigger | undefined;
 
-    if (cinematic && rig) {
+    if (!inviteOnly && cinematic && rig) {
       progressSt = ScrollTrigger.create({
         trigger: cinematic,
         start: "top top",
@@ -112,7 +153,13 @@ export function LuxuryWeddingSite() {
 
     const cleanupReveals: (() => void)[] = [];
     sections.forEach((s) => {
-      if (s.id !== "hero" && s.id !== "cinematic" && s.id !== "finale") {
+      const skipReveal =
+        s.id === "hero" ||
+        s.id === "invitation" ||
+        s.id === "cinematic" ||
+        s.id === "finale" ||
+        (inviteOnly && (s.id === "events" || s.id === "destination"));
+      if (!skipReveal) {
         cleanupReveals.push(revealOnScroll(s));
       }
     });
@@ -126,38 +173,56 @@ export function LuxuryWeddingSite() {
       lenis.destroy();
       gsap.ticker.remove(onTick);
     };
-  }, [reducedMotion, storyOpen]);
+  }, [reducedMotion, storyOpen, inviteOnly]);
 
   return (
-    <div ref={rootRef} className="bg-ivory-warm text-ocean-deep">
-      <LuxuryNav active={activeSection} onNavigate={scrollTo} />
+    <div
+      ref={rootRef}
+      className={`text-ocean-deep ${inviteOnly ? "min-h-[100dvh] bg-transparent" : "bg-ivory-warm"}`}
+    >
+      <LuxuryNav active={activeSection} mode={navMode} onNavigate={scrollTo} />
       <AudioToggle />
-      <HeroOpening ref={heroRef} visible={heroVisible} onEnter={enterStory} />
+      <HeroOpening
+        ref={heroRef}
+        visible={heroVisible}
+        onShowDetails={showWeddingDetails}
+        onEnter={enterStory}
+      />
 
-      <section id="cinematic" className="relative h-[480vh] w-full">
-        <div
-          id="cinematic-rig"
-          className="pointer-events-none absolute inset-x-0 top-0 z-0 h-svh w-full overflow-hidden"
-        >
-          {storyOpen && <CinematicStage progress={cinematicProgress} />}
-          <CinematicCaptions progress={cinematicProgress} />
-        </div>
-      </section>
+      {inviteOnly ? (
+        <InviteTempleBackdrop>
+          <InvitationSection sharedBackdrop />
+          <EventsSection inviteFlow />
+          <DestinationSection inviteFlow />
+        </InviteTempleBackdrop>
+      ) : (
+        <>
+          <InvitationSection />
+          <section id="cinematic" className="relative h-[480vh] w-full">
+            <div
+              id="cinematic-rig"
+              className="pointer-events-none absolute inset-x-0 top-0 z-0 h-svh w-full overflow-hidden"
+            >
+              {storyOpen && <CinematicStage progress={cinematicProgress} />}
+              <CinematicCaptions progress={cinematicProgress} />
+            </div>
+          </section>
 
-      <main className="relative z-10">
-        <InvitationSection />
-        <LoveStorySection />
-        <CountdownSection />
-        <EventsSection />
-        <DestinationSection />
-        <GallerySection />
-        <RsvpSection />
-        <FinaleSection onRsvp={() => scrollTo("rsvp")} />
-      </main>
+          <main className="relative z-10">
+            <LoveStorySection />
+            <CountdownSection />
+            <EventsSection />
+            <DestinationSection />
+            <GallerySection />
+            <RsvpSection />
+            <FinaleSection onRsvp={() => scrollTo("rsvp")} />
+          </main>
 
-      <footer className="bg-midnight py-8 text-center text-xs tracking-[0.2em] text-ivory-warm/60">
-        {new Date().getFullYear()} · Velu &amp; Priya · With love from the shore
-      </footer>
+          <footer className="bg-midnight py-8 text-center text-xs tracking-[0.2em] text-ivory-warm/60">
+            {new Date().getFullYear()} · Velu &amp; Priya · With love from the shore
+          </footer>
+        </>
+      )}
     </div>
   );
 }

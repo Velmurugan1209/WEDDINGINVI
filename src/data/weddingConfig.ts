@@ -37,24 +37,31 @@ export const WEDDING = {
   groom: "Velu",
   bride: "Priya",
   introLine: "Across the tides of time…",
-  dateIso: "2027-02-10T06:30:00+05:30",
+  dateIso: "2027-02-10T09:30:00+05:30",
+  ceremonyEndIso: "2027-02-10T10:30:00+05:30",
   dateDisplay: "Tuesday, 10 February 2027",
-  muhurthamTime: "Muhurtham · 6:30 AM IST",
+  muhurthamTime: "Muhurtham · 9:30 – 10:30 AM IST",
   taglineTamil: "அன்பும் அருச்சனையும்",
   venue: {
-    name: "Solaimalai — Sudha Suyambu Mahal",
-    address: "Mela Anupanadi Housing, Madurai — 9 · PSA Mahal Street",
-    mapsQuery:
-      "Solaimalai Sudha Suyambu Mahal Mela Anupanadi Madurai PSA Mahal Street",
+    name: "KVD Mahal",
+    address: "KVD Mahal",
+    mapsLink: "https://maps.app.goo.gl/Fhub3J7m9bHcnpuF7",
+    mapsQuery: "KVD Mahal",
   },
 } as const;
 
 export const mapsUrl = (query: string) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 
+export const weddingVenueMapsUrl = (): string => WEDDING.venue.mapsLink;
+
+function toGoogleCalendarStamp(iso: string) {
+  return iso.replace(/[-:.]/g, "").slice(0, 15);
+}
+
 export function googleCalendarUrl(): string {
-  const start = WEDDING.dateIso.replace(/[-:.]/g, "").slice(0, 15);
-  const end = WEDDING.dateIso.replace(/[-:.]/g, "").slice(0, 15);
+  const start = toGoogleCalendarStamp(WEDDING.dateIso);
+  const end = toGoogleCalendarStamp(WEDDING.ceremonyEndIso);
   const params = new URLSearchParams({
     action: "TEMPLATE",
     text: `${WEDDING.groom} & ${WEDDING.bride} Wedding`,

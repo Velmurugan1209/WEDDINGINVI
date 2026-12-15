@@ -12,7 +12,7 @@ import {
 import {
   ASSETS,
   googleCalendarUrl,
-  mapsUrl,
+  weddingVenueMapsUrl,
   SCROLL,
   STAGE,
   WEDDING,
@@ -368,7 +368,7 @@ export function WeddingStage() {
                 </p>
                 <div className="mt-3 flex flex-col gap-2">
                   <a
-                    href={mapsUrl(WEDDING.venue.mapsQuery)}
+                    href={weddingVenueMapsUrl()}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="block rounded-full bg-maroon py-2.5 text-center text-sm font-medium text-white"

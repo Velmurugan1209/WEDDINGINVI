@@ -1,5 +1,5 @@
 import { ENGAGEMENT, mapsUrl } from "./engagementConfig";
-import { WEDDING as WEDDING_CORE, googleCalendarUrl } from "./weddingConfig";
+import { WEDDING as WEDDING_CORE, googleCalendarUrl, weddingVenueMapsUrl } from "./weddingConfig";
 
 export const BRAND = {
   title: "A Romantic Journey Beyond the Waves",
@@ -10,6 +10,7 @@ export const BRAND = {
 export const HERO_COPY = {
   line1: "Every love story has a destination.",
   line2: "Ours begins by the sea.",
+  detailsCta: "You are invited",
   cta: "Enter our story",
 } as const;
 
@@ -19,6 +20,8 @@ export const CINEMATIC_COPY = {
 } as const;
 
 export const PHOTOS = {
+  templeParallax: "/assets/temple/temple-parallax.png",
+  templeInvite: "/assets/temple/temple-gopuram.jpg",
   beachHero: "/assets/beach/beach-hero.jpg",
   ocean: "/assets/ocean/ocean-turquoise.jpg",
   skySunset: "/assets/sky/sky-sunset.jpg",
@@ -61,44 +64,44 @@ export const LOVE_STORY = [
   },
 ] as const;
 
-export const EVENTS = [
+export type WeddingEventCard = {
+  id: string;
+  title: string;
+  date: string;
+  logistics: string;
+  description: string;
+  image: string;
+  statusLabel?: string;
+};
+
+export const EVENTS: readonly WeddingEventCard[] = [
+  {
+    id: "engagement",
+    title: "Engagement",
+    statusLabel: "Celebrated",
+    date: "Saturday, 23 August 2025",
+    logistics: `With our families · ${WEDDING_CORE.groom} & ${WEDDING_CORE.bride}`,
+    description:
+      "Gravity brought us together; our engagement is complete — eleven years of love, now a promise of forever.",
+    image: "/assets/events/engagement.png",
+  },
   {
     id: "mehendi",
     title: "Mehendi",
-    date: "8 February 2027",
-    time: "Evening",
-    venue: WEDDING_CORE.venue.name,
+    date: "Sunday, 8 February 2027",
+    logistics: `Evening · ${WEDDING_CORE.venue.name}`,
     description: "An evening of henna, music and colour with close family and friends.",
-    image: "/assets/gallery/gallery-05.jpg",
-  },
-  {
-    id: "sangeet",
-    title: "Sangeet",
-    date: "9 February 2027",
-    time: "Evening",
-    venue: WEDDING_CORE.venue.name,
-    description: "Celebrate with dance, laughter and the people who shaped our story.",
-    image: PHOTOS.weddingVenue,
+    image: "/assets/events/mehandi.png",
   },
   {
     id: "wedding",
     title: "Wedding ceremony",
-    date: WEDDING_CORE.dateDisplay,
-    time: WEDDING_CORE.muhurthamTime,
-    venue: WEDDING_CORE.venue.name,
+    date: WEDDING_CORE.dateDisplay.toUpperCase(),
+    logistics: `${WEDDING_CORE.muhurthamTime} · ${WEDDING_CORE.venue.name}`,
     description: "Muhurtham and sacred vows with our families.",
     image: PHOTOS.weddingCeremony,
   },
-  {
-    id: "reception",
-    title: "Reception",
-    date: "10 February 2027",
-    time: "Evening",
-    venue: WEDDING_CORE.venue.address,
-    description: "Dinner, blessings and celebration under the stars.",
-    image: "/assets/gallery/gallery-04.jpg",
-  },
-] as const;
+];
 
 export const GALLERY = [
   { src: "/assets/gallery/gallery-01.jpg", alt: "Velu and Priya together" },
@@ -122,4 +125,4 @@ export const SECTION_IDS = [
   "finale",
 ] as const;
 
-export { mapsUrl, googleCalendarUrl };
+export { mapsUrl, googleCalendarUrl, weddingVenueMapsUrl };

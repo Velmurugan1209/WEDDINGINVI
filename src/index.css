@@ -163,6 +163,10 @@
   @apply inline-flex rounded-full border border-ocean/25 bg-white/50 px-6 py-3 text-xs uppercase tracking-[0.24em] text-ocean-deep transition hover:border-champagne hover:text-champagne;
 }
 
+.btn-luxury-hero-outline {
+  @apply inline-flex rounded-full border border-ivory-warm/45 bg-midnight/25 px-6 py-3 text-xs uppercase tracking-[0.24em] text-ivory-warm backdrop-blur-sm transition hover:border-champagne hover:bg-midnight/40;
+}
+
 .field {
   @apply mt-1 w-full rounded-xl border border-sand bg-white/80 px-3 py-2.5 text-sm outline-none ring-champagne/30 focus:ring-2;
 }
