@@ -3,7 +3,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { preloadInviteParallax } from "../../utils/preloadInviteParallax";
-import { playWeddingMusic } from "../../utils/weddingMusic";
+import { playWeddingMusic, stopWeddingMusic } from "../../utils/weddingMusic";
 import { bindLenisScrollTrigger, revealOnScroll } from "../../animations/scrollAnimations";
 import { heroExitTimeline } from "../../animations/transitionAnimations";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
@@ -99,6 +99,16 @@ export function LuxuryWeddingSite() {
     });
   }, [dismissHero, scrollTo]);
 
+  const returnToHome = useCallback(() => {
+    stopWeddingMusic();
+    setNavMode("full");
+    setStoryEntered(false);
+    setActiveSection("hero");
+    setHeroVisible(true);
+    window.scrollTo({ top: 0, left: 0, behavior: reducedMotion ? "auto" : "smooth" });
+    requestAnimationFrame(() => ScrollTrigger.refresh());
+  }, [reducedMotion]);
+
   useLayoutEffect(() => {
     const root = rootRef.current;
     if (!root) return;
@@ -162,7 +172,13 @@ export function LuxuryWeddingSite() {
       {...(inviteOnly ? { "data-invite-site": true } : {})}
       className={`${inviteOnly ? "min-h-[100dvh] bg-transparent" : storyEntered ? "min-h-[100dvh] bg-[#0a5f7a] text-ivory-warm" : "min-h-[100dvh] bg-midnight"}`}
     >
-      <LuxuryNav active={activeSection} mode={navMode} onNavigate={scrollTo} />
+      <LuxuryNav
+        active={activeSection}
+        mode={navMode}
+        heroVisible={heroVisible}
+        onNavigate={scrollTo}
+        onReturnHome={returnToHome}
+      />
       <AudioToggle flow={inviteOnly ? "invite" : storyEntered ? "story" : "off"} />
       <HeroOpening
         ref={heroRef}
