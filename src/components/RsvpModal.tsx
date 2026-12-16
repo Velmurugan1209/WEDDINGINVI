@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { WEDDING } from "../data/weddingConfig";
+import { submitRsvp } from "../utils/submitRsvp";
 
 type Props = {
   open: boolean;
@@ -8,8 +9,12 @@ type Props = {
 
 export function RsvpModal({ open, onClose }: Props) {
   const [name, setName] = useState("");
+  const [contact, setContact] = useState("");
   const [guests, setGuests] = useState("1");
   const [sent, setSent] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [activationHint, setActivationHint] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -23,6 +28,29 @@ export function RsvpModal({ open, onClose }: Props) {
   }, [open, onClose]);
 
   if (!open) return null;
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setActivationHint(false);
+    setSubmitting(true);
+    const result = await submitRsvp({
+      name,
+      contact: contact || "—",
+      attending: "yes",
+      guests,
+      message: "",
+    });
+    setSubmitting(false);
+    if (result.ok) {
+      setSent(true);
+      return;
+    }
+    setError(result.error);
+    if (!result.ok && result.needsActivation) {
+      setActivationHint(true);
+    }
+  };
 
   return (
     <div
@@ -48,19 +76,23 @@ export function RsvpModal({ open, onClose }: Props) {
             வணக்கம் — we can&apos;t wait to celebrate with you!
           </p>
         ) : (
-          <form
-            className="mt-5 space-y-4"
-            onSubmit={(e) => {
-              e.preventDefault();
-              setSent(true);
-            }}
-          >
+          <form className="mt-5 space-y-4" onSubmit={(e) => void handleSubmit(e)}>
             <label className="block text-sm">
               Your name
               <input
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
+                className="field"
+              />
+            </label>
+            <label className="block text-sm">
+              Email or phone
+              <input
+                required
+                type="text"
+                value={contact}
+                onChange={(e) => setContact(e.target.value)}
                 className="field"
               />
             </label>
@@ -78,11 +110,13 @@ export function RsvpModal({ open, onClose }: Props) {
                 ))}
               </select>
             </label>
-            <button
-              type="submit"
-              className="btn-luxury w-full"
-            >
-              Send blessings
+            {error && (
+              <p className={`text-sm ${activationHint ? "text-[#7A5A28]" : "text-red-800"}`} role="alert">
+                {error}
+              </p>
+            )}
+            <button type="submit" className="btn-luxury w-full" disabled={submitting}>
+              {submitting ? "Sending…" : "Send blessings"}
             </button>
           </form>
         )}

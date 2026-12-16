@@ -48,6 +48,15 @@ export const WEDDING = {
     mapsLink: "https://maps.app.goo.gl/Fhub3J7m9bHcnpuF7",
     mapsQuery: "KVD Mahal",
   },
+  /** Host inbox — RSVP “Send response” emails go here */
+  rsvpNotifyEmail: "velupvm1209@gmail.com",
+  /** From FormSubmit activation email — use instead of naked email in API URL */
+  rsvpFormSubmitId: "067a2f5f33af41029671b42713bb6a42",
+  /**
+   * Preferred: free key from https://web3forms.com (enter velupvm1209@gmail.com → copy Access Key).
+   * When set, RSVP skips FormSubmit “Activate Form” entirely.
+   */
+  rsvpWeb3FormsAccessKey: "609c193b-bba7-4dcd-b0f2-90344f36dce5",
 } as const;
 
 export const mapsUrl = (query: string) =>

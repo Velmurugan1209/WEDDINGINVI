@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import {
   CINEMATIC_COPY,
   EVENTS,
@@ -14,7 +14,6 @@ import {
   weddingVenueMapsUrl,
 } from "../../data/siteConfig";
 import { PAGE_COPY } from "../../data/engagementConfig";
-import { RsvpModal } from "../RsvpModal";
 import {
   InviteCard,
   inviteCardButtonClassName,
@@ -43,6 +42,7 @@ import {
 } from "./InviteCard";
 
 const inviteCardSubtextClassName = `${inviteNameBodyClassName} text-sm`;
+import { submitRsvp } from "../../utils/submitRsvp";
 import { WeddingCountdown } from "./WeddingCountdown";
 
 const sectionClass =
@@ -506,13 +506,38 @@ export function GallerySection({ storyFlow = false }: { storyFlow?: boolean }) {
 }
 
 export function RsvpSection({ storyFlow = false }: { storyFlow?: boolean }) {
-  const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [attending, setAttending] = useState<"yes" | "no">("yes");
   const [guests, setGuests] = useState("1");
   const [message, setMessage] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [activationHint, setActivationHint] = useState(false);
+
+  const handleRsvpSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setSubmitError(null);
+    setActivationHint(false);
+    setSubmitting(true);
+    const result = await submitRsvp({
+      name,
+      contact: email,
+      attending,
+      guests: attending === "yes" ? guests : "0",
+      message,
+    });
+    setSubmitting(false);
+    if (result.ok) {
+      setSubmitted(true);
+      return;
+    }
+    setSubmitError(result.error);
+    if (!result.ok && result.needsActivation) {
+      setActivationHint(true);
+    }
+  };
 
   return (
     <SectionShell id="rsvp" tone={storyFlow ? "sea" : "cream"} storyFlow={storyFlow}>
@@ -533,8 +558,7 @@ export function RsvpSection({ storyFlow = false }: { storyFlow?: boolean }) {
         className={`mt-4 max-w-xl ${storyFlow ? storyOceanMutedClassName : "text-ocean-deep/85"}`}
         {...(storyFlow ? {} : { "data-reveal": true })}
       >
-        This form saves your response locally in the browser only — there is no server backend yet.
-        We will confirm by phone or message. For urgent updates, use the maps link above.
+        Send response — we get an email right away and will confirm with you soon.
       </p>
 
       {submitted ? (
@@ -542,14 +566,7 @@ export function RsvpSection({ storyFlow = false }: { storyFlow?: boolean }) {
           நன்றி — thank you, {name || "friend"}. We cannot wait to see you!
         </p>
       ) : (
-        <form
-          className="mt-10 max-w-xl space-y-5"
-          onSubmit={(e) => {
-            e.preventDefault();
-            setSubmitted(true);
-          }}
-          data-reveal
-        >
+        <form className="mt-10 max-w-xl space-y-5" onSubmit={(e) => void handleRsvpSubmit(e)} data-reveal>
           <Field label="Your name" storyFlow={storyFlow}>
             <input required value={name} onChange={(e) => setName(e.target.value)} className="field" />
           </Field>
@@ -590,16 +607,27 @@ export function RsvpSection({ storyFlow = false }: { storyFlow?: boolean }) {
               className="field min-h-[100px]"
             />
           </Field>
-          <button type="submit" className="btn-luxury w-full md:w-auto">
-            Send response
+          {submitError && (
+            <p
+              className={
+                activationHint
+                  ? storyFlow
+                    ? "text-sm text-champagne [text-shadow:0_1px_10px_rgba(0,0,0,0.55)]"
+                    : "text-sm text-[#7A5A28]"
+                  : storyFlow
+                    ? "text-sm text-red-200 [text-shadow:0_1px_8px_rgba(0,0,0,0.5)]"
+                    : "text-sm text-red-800"
+              }
+              role="alert"
+            >
+              {submitError}
+            </p>
+          )}
+          <button type="submit" className="btn-luxury w-full md:w-auto" disabled={submitting}>
+            {submitting ? "Sending…" : "Send response"}
           </button>
         </form>
       )}
-
-      <button type="button" className="btn-luxury-outline mt-6" onClick={() => setOpen(true)}>
-        Classic RSVP modal
-      </button>
-      <RsvpModal open={open} onClose={() => setOpen(false)} />
       </div>
     </SectionShell>
   );
