@@ -342,3 +342,128 @@
   box-shadow: 0 0 8px rgba(255, 220, 180, 0.95);
   animation: float-soft 3.5s ease-in-out infinite;
 }
+
+/* Invite flow on mobile — no nav/card blur; keep frosted event photos */
+@media (max-width: 767px) {
+  [data-invite-flow] [class*="backdrop-blur"]:not(.invite-event-media-panel),
+  [data-invite-site] [class*="backdrop-blur"] {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  [data-invite-flow] .invite-event-media-panel {
+    -webkit-backdrop-filter: blur(20px) saturate(1.3) !important;
+    backdrop-filter: blur(20px) saturate(1.3) !important;
+  }
+}
+
+/* Event copy stays sharp; frosted image panel keeps blur */
+[data-invite-flow] .invite-event-card .invite-event-copy {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.invite-event-media-panel {
+  -webkit-backdrop-filter: blur(24px) saturate(1.35);
+  backdrop-filter: blur(24px) saturate(1.35);
+}
+
+/* Gallery — scroll-only viewing (no lightbox); mild save deterrents (not true DRM) */
+.gallery-protected,
+.gallery-protected-grid {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.gallery-protected__img {
+  pointer-events: none;
+  -webkit-user-drag: none;
+  user-drag: none;
+}
+
+/* Story gallery — sea/video-themed frames; compact on mobile */
+.gallery-sea-grid {
+  width: 100%;
+}
+
+.gallery-sea-frame {
+  width: 100%;
+  max-width: 10.5rem;
+  padding: 0.5rem;
+  border-radius: 1.875rem;
+  border: 0.5px solid rgba(255, 255, 255, 0.36);
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow:
+    0 12px 40px -18px rgba(8, 20, 32, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  -webkit-backdrop-filter: blur(16px) saturate(1.18);
+  backdrop-filter: blur(2.5px) saturate(1.18);
+  overflow: hidden;
+  position: relative;
+}
+
+@media (min-width: 640px) {
+  .gallery-sea-frame {
+    max-width: 12.5rem;
+    padding: 0.55rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .gallery-sea-frame {
+    max-width: 14.5rem;
+  }
+}
+
+.gallery-sea-frame__photo {
+  position: relative;
+  z-index: 0;
+  display: block;
+  margin: 0 auto;
+  width: 100%;
+  max-height: 8.75rem;
+  object-fit: contain;
+  object-position: center;
+  border-radius: 2rem;
+  opacity: 0.80;
+  filter: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+@media (min-width: 640px) {
+  .gallery-sea-frame__photo {
+    max-height: 8.5rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .gallery-sea-frame__photo {
+    max-height: 10.25rem;
+  }
+}
+
+/* One professional frame — subtle champagne / sea accent per tile */
+.gallery-sea-frame--0,
+.gallery-sea-frame--2,
+.gallery-sea-frame--5 {
+  border-color: rgba(255, 255, 255, 0.38);
+  background: rgba(255, 255, 255, 0.075);
+}
+.gallery-sea-frame--1,
+.gallery-sea-frame--4 {
+  border-color: rgba(198, 163, 106, 0.42);
+  background: rgba(255, 251, 245, 0.065);
+}
+.gallery-sea-frame--3,
+.gallery-sea-frame--6 {
+  border-color: rgba(160, 215, 230, 0.38);
+  background: rgba(220, 242, 248, 0.055);
+}
+
+.gallery-sea-frame__photo {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}

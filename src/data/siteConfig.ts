@@ -85,12 +85,68 @@ export const LOVE_STORY = [
   },
 ] as const;
 
-/** Paragraph copy for Enter our story (no cards) */
-export const LOVE_STORY_PARAGRAPHS = [
-  `${LOVE_STORY[0].title}. ${LOVE_STORY[0].body}`,
-  `${LOVE_STORY[1].title}. ${LOVE_STORY[1].body}`,
-  `${LOVE_STORY[2].title}. ${LOVE_STORY[2].body}`,
+/** Enter our story — full narrative (under “Our love story”) */
+export const LOVE_STORY_OPENING_QUOTE =
+  "We were never a perfect love story. We were two imperfect hearts, learning, breaking, forgiving, and finding their way back to each other — until love brought us here." as const;
+
+export type LoveStoryChapter = {
+  heading: string;
+  paragraphs: readonly string[];
+};
+
+export const LOVE_STORY_CHAPTERS: readonly LoveStoryChapter[] = [
+  {
+    heading: "Where our story began — May 12, 2015",
+    paragraphs: [
+      "It all started on May 12, 2015, when two hearts unknowingly began a journey that would change their lives forever.",
+      "We never knew where this journey would take us. We were young, full of dreams, and slowly discovering what it meant to love someone.",
+      "What started as a simple connection became a story filled with memories, emotions, and a bond that time could never easily erase.",
+    ],
+  },
+  {
+    heading: "Not a perfect journey, but a love that stayed.",
+    paragraphs: [
+      "Our story was never like the fairytales we see around us. We had misunderstandings, arguments, ego clashes, and moments when we couldn't even understand each other.",
+      "There were countless times when we walked away, thought it was over, and believed our paths had finally separated. We broke apart, came back together, lost each other, and found each other again — more times than we could ever count.",
+      "Sometimes, we couldn't understand each other. Sometimes, we couldn't even understand why we kept coming back.",
+      "There was always something between us that neither of us could fully understand or explain.",
+      "Even when misunderstandings grew, egos stood between us, and our differences pulled us apart, something kept bringing us back together.",
+      "We don't know how many times we walked away or how many times we found our way back. We couldn't always understand each other, and sometimes, we couldn't even understand the reason behind our own connection.",
+      "But one thing remained beyond all our explanations — a love that neither distance nor differences could take away.",
+      "Maybe it wasn't our understanding that kept bringing us together. Maybe it was a love much deeper than our understanding, a love that quietly held on to us even when we couldn't hold on to each other.",
+      "And somehow, that very love brought us all the way here.",
+    ],
+  },
+  {
+    heading: "A love that brought us this far.",
+    paragraphs: [
+      "Years passed, and every experience became a part of who we are today. We learned that love isn't always about happiness, perfect understanding, or never fighting.",
+      "Sometimes, it's about growing through difficult moments, finding your way back after losing each other, and discovering that the connection between two hearts can be stronger than their differences.",
+      "We may have taken countless turns, but every road somehow led us back to each other.",
+      "And today, we realise that it wasn't a perfect journey that brought us here. It was a love that refused to disappear.",
+    ],
+  },
+  {
+    heading: "From the waves to forever — February 10, 2027.",
+    paragraphs: [
+      "After 11 years, 8 months, and 29 days of this beautiful, complicated, unforgettable journey, we are finally ready to begin a new chapter.",
+      "From the first day in 2015 to this moment, our story has carried countless emotions, memories, lessons, and dreams.",
+      "Now, with our families beside us and hearts filled with hope, we are ready to turn all those years into a lifetime together.",
+    ],
+  },
 ] as const;
+
+export const LOVE_STORY_CLOSING_LINES = [
+  "We weren't a perfect love story. We were a real one.",
+  "Two hearts. Countless memories. One love. Forever begins on February 10.",
+] as const;
+
+export const LOVE_STORY_ESSENCE =
+  "Maybe we never understood why we kept coming back to each other. But now, we know that love was quietly leading us here, all along." as const;
+
+export const LOVE_STORY_DATELINE = "May 12, 2015 — February 10, 2027" as const;
+
+export const LOVE_STORY_FOOTER_TAGLINE = "A JOURNEY BEYOND THE WAVES · A PROMISE OF FOREVER" as const;
 
 export type WeddingEventCard = {
   id: string;
@@ -127,17 +183,21 @@ export const EVENTS: readonly WeddingEventCard[] = [
     date: WEDDING_CORE.dateDisplay.toUpperCase(),
     logistics: `${WEDDING_CORE.muhurthamTime} · ${WEDDING_CORE.venue.name}`,
     description: "Muhurtham and sacred vows with our families.",
-    image: PHOTOS.weddingCeremony,
+    image: "/assets/events/wedding.png",
   },
 ];
 
+/** Encodes spaces in `public/assets/gallery/` filenames for Vercel-safe URLs */
+const galleryAsset = (file: string) => `/assets/gallery/${encodeURI(file)}`;
+
 export const GALLERY = [
-  { src: "/assets/gallery/gallery-01.jpg", alt: "Velu and Priya together" },
-  { src: "/assets/gallery/gallery-02.jpg", alt: "Couple portrait" },
-  { src: "/assets/gallery/gallery-03.jpg", alt: "Velu" },
-  { src: "/assets/gallery/gallery-04.jpg", alt: "Wedding celebration" },
-  { src: "/assets/gallery/gallery-05.jpg", alt: "Floral detail" },
-  { src: PHOTOS.weddingCeremony, alt: "Beach ceremony" },
+  { src: galleryAsset("gallery-01.jpg"), alt: "Velu and Priya together" },
+  { src: galleryAsset("gallery-02.png"), alt: "Velu and Priya portrait" },
+  { src: galleryAsset("Gemini_Generated_Image (10).png"), alt: "A moment from our journey" },
+  { src: galleryAsset("shared image.png"), alt: "Velu and Priya" },
+  { src: galleryAsset("shared image (2).jpeg"), alt: "Together" },
+  { src: galleryAsset("shared image (3).jpeg"), alt: "Memories along the way" },
+  { src: galleryAsset("shared image (6).jpeg"), alt: "Our love story" },
 ] as const;
 
 export const SECTION_IDS = [

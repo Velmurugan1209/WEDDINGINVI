@@ -2,7 +2,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLayoutEffect, useRef } from "react";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
-import { PHOTOS, WEDDING, googleCalendarUrl, weddingVenueMapsUrl } from "../../data/siteConfig";
+import { PHOTOS, WEDDING, googleCalendarUrl } from "../../data/siteConfig";
 import {
   InviteCard,
   inviteMetaLabelClassName,
@@ -160,14 +160,6 @@ export function InvitationSection({ sharedBackdrop = false }: Props) {
               rel="noreferrer"
             >
               Add to calendar
-            </a>
-            <a
-              href={weddingVenueMapsUrl()}
-              className={sharedBackdrop ? inviteNameButtonClassName : "btn-luxury-outline"}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Open maps
             </a>
           </div>
         </InviteCard>

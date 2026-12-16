@@ -123,7 +123,9 @@ export function InviteTempleBackdrop({ children }: { children: ReactNode }) {
         />
       </div>
 
-      <div className="relative z-10 flex flex-col pb-12 md:pb-20">{children}</div>
+      <div className="relative z-10 flex flex-col pb-12 md:pb-20" data-invite-flow>
+        {children}
+      </div>
     </div>
   );
 }

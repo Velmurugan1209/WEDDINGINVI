@@ -159,6 +159,7 @@ export function LuxuryWeddingSite() {
   return (
     <div
       ref={rootRef}
+      {...(inviteOnly ? { "data-invite-site": true } : {})}
       className={`${inviteOnly ? "min-h-[100dvh] bg-transparent" : storyEntered ? "min-h-[100dvh] bg-[#0a5f7a] text-ivory-warm" : "min-h-[100dvh] bg-midnight"}`}
     >
       <LuxuryNav active={activeSection} mode={navMode} onNavigate={scrollTo} />

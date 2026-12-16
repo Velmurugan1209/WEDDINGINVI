@@ -4,7 +4,12 @@ import {
   EVENTS,
   GALLERY,
   LOVE_STORY,
-  LOVE_STORY_PARAGRAPHS,
+  LOVE_STORY_CHAPTERS,
+  LOVE_STORY_CLOSING_LINES,
+  LOVE_STORY_DATELINE,
+  LOVE_STORY_ESSENCE,
+  LOVE_STORY_FOOTER_TAGLINE,
+  LOVE_STORY_OPENING_QUOTE,
   WEDDING,
   weddingVenueMapsUrl,
 } from "../../data/siteConfig";
@@ -14,14 +19,23 @@ import {
   InviteCard,
   inviteCardButtonClassName,
   inviteEventDateClassName,
-  inviteTransparentPanelClassName,
   inviteEventStatusClassName,
   inviteNameBodyClassName,
   inviteNameEyebrowClassName,
   inviteNameTitleClassName,
-  invitePanelGlassClassName,
+  inviteEventClearPanelClassName,
+  inviteEventDescriptionClassName,
+  inviteEventHeaderClassName,
+  inviteEventLogisticsClassName,
+  inviteEventMediaImageClassName,
+  inviteEventMediaShellClassName,
+  inviteEventTitleClassName,
   storyOceanBodyClassName,
+  storyOceanChapterTitleClassName,
+  storyOceanEmphasisClassName,
+  storyOceanEssenceClassName,
   storyOceanEyebrowClassName,
+  storyOceanFinaleClassName,
   storyOceanMutedClassName,
   storyOceanPanelClassName,
   storyOceanQuoteClassName,
@@ -68,7 +82,7 @@ export function LoveStorySection({ storyFlow = false }: { storyFlow?: boolean })
       <div
         className={
           storyFlow
-            ? "mx-auto flex min-h-[min(85dvh,820px)] max-w-3xl flex-col justify-center bg-transparent pt-24 md:pt-28"
+            ? "mx-auto flex max-w-3xl flex-col bg-transparent pb-20 pt-24 md:pb-28 md:pt-28"
             : undefined
         }
       >
@@ -92,14 +106,33 @@ export function LoveStorySection({ storyFlow = false }: { storyFlow?: boolean })
         }
         {...(storyFlow ? {} : { "data-reveal": true })}
       >
-        &ldquo;{WEDDING.quote}&rdquo;
+        &ldquo;{storyFlow ? LOVE_STORY_OPENING_QUOTE : WEDDING.quote}&rdquo;
       </p>
 
       {storyFlow ? (
-        <div className={`mt-12 space-y-8 md:mt-14 ${storyOceanBodyClassName}`}>
-          {LOVE_STORY_PARAGRAPHS.map((paragraph, i) => (
-            <p key={i}>{paragraph}</p>
+        <div className={`mt-12 space-y-12 md:mt-14 md:space-y-14 ${storyOceanBodyClassName}`}>
+          {LOVE_STORY_CHAPTERS.map((chapter) => (
+            <section key={chapter.heading} className="space-y-5 md:space-y-6">
+              <h3 className={storyOceanChapterTitleClassName}>{chapter.heading}</h3>
+              {chapter.paragraphs.map((paragraph) => (
+                <p key={paragraph.slice(0, 48)}>{paragraph}</p>
+              ))}
+            </section>
           ))}
+          <div className="space-y-4 border-t border-white/15 pt-10">
+            {LOVE_STORY_CLOSING_LINES.map((line) => (
+              <p key={line} className={storyOceanEmphasisClassName}>
+                {line}
+              </p>
+            ))}
+          </div>
+          <blockquote className={`border-l-2 border-champagne/50 pl-6 ${storyOceanEssenceClassName}`}>
+            &ldquo;{LOVE_STORY_ESSENCE}&rdquo;
+          </blockquote>
+          <footer className={`space-y-3 text-center ${storyOceanFinaleClassName}`}>
+            <p className="tracking-[0.24em]">{LOVE_STORY_DATELINE}</p>
+            <p>{LOVE_STORY_FOOTER_TAGLINE}</p>
+          </footer>
         </div>
       ) : (
         <div className="mt-16 grid gap-10 md:grid-cols-3">
@@ -187,7 +220,7 @@ export function EventsSection({ inviteFlow = false }: { inviteFlow?: boolean }) 
       )}
       {inviteFlow && (
         <div
-          className={`mx-auto mb-8 max-w-lg rounded-2xl px-6 py-5 text-center md:mb-10 ${inviteTransparentPanelClassName}`}
+          className={`mx-auto mb-8 max-w-lg text-center md:mb-10 ${inviteEventHeaderClassName}`}
         >
           <p className={inviteNameEyebrowClassName}>Event details</p>
           <div className="mx-auto mt-4 h-px w-20 bg-gradient-to-r from-transparent via-[#C6A36A] to-transparent" />
@@ -199,22 +232,47 @@ export function EventsSection({ inviteFlow = false }: { inviteFlow?: boolean }) 
             key={ev.id}
             className={`grid overflow-hidden rounded-3xl md:grid-cols-2 md:min-h-[calc(240px+10cm)] ${
               inviteFlow
-                ? `border border-white/40 shadow-[0_20px_56px_-18px_rgba(12,22,36,0.42)]`
+                ? "invite-event-card border border-white/30 bg-transparent shadow-none max-md:border-white/25"
                 : "border border-sand/80 bg-ivory-warm/95 shadow-luxury"
             } ${i % 2 === 1 ? "md:[direction:rtl]" : ""}`}
             {...(inviteFlow ? {} : { "data-reveal": true })}
           >
-            <div className="relative min-h-[calc(200px+10cm)] md:min-h-[calc(240px+10cm)] md:[direction:ltr]">
-              <img
-                src={ev.image}
-                alt=""
-                className="absolute inset-0 h-full w-full object-cover"
-                loading="lazy"
-              />
+            <div
+              className={
+                inviteFlow
+                  ? "invite-event-media relative flex min-h-[min(340px,52vh)] items-stretch justify-center bg-transparent p-4 md:min-h-[calc(240px+10cm)] md:p-6 md:[direction:ltr]"
+                  : "relative min-h-[calc(200px+10cm)] md:min-h-[calc(240px+10cm)] md:[direction:ltr]"
+              }
+            >
+              {inviteFlow ? (
+                <div className={inviteEventMediaShellClassName}>
+                  <img
+                    src={ev.image}
+                    alt=""
+                    className={inviteEventMediaImageClassName}
+                    loading={ev.id === "wedding" ? "eager" : "lazy"}
+                    decoding="async"
+                  />
+                  <div
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/[0.06] via-transparent to-[#0c1624]/20"
+                    aria-hidden
+                  />
+                </div>
+              ) : (
+                <img
+                  src={ev.image}
+                  alt=""
+                  className="absolute inset-0 h-full w-full object-cover"
+                  loading="lazy"
+                  decoding="async"
+                />
+              )}
             </div>
             <div
               className={`flex flex-col justify-center p-8 md:p-10 md:[direction:ltr] ${
-                inviteFlow ? `${invitePanelGlassClassName} md:border-l md:border-white/30` : ""
+                inviteFlow
+                  ? `invite-event-copy ${inviteEventClearPanelClassName} md:border-l md:border-white/25`
+                  : ""
               }`}
             >
               {ev.statusLabel && (
@@ -230,30 +288,32 @@ export function EventsSection({ inviteFlow = false }: { inviteFlow?: boolean }) 
               )}
               <p
                 className={`${
-                  inviteFlow ? inviteEventDateClassName : "text-xs uppercase tracking-[0.28em] text-champagne"
+                  inviteFlow
+                    ? inviteEventDateClassName
+                    : "text-xs uppercase tracking-[0.28em] text-champagne"
                 } ${ev.statusLabel ? "mt-2" : ""}`}
               >
                 {ev.date}
               </p>
               <h3
-                className={`mt-2 font-display text-2xl md:text-[1.65rem] ${
-                  inviteFlow
-                    ? `font-semibold ${inviteNameTitleClassName}`
-                    : "text-ocean-deep"
+                className={`mt-2 text-2xl md:text-[1.65rem] ${
+                  inviteFlow ? inviteEventTitleClassName : "font-display text-ocean-deep"
                 }`}
               >
                 {ev.title}
               </h3>
               <p
-                className={`mt-2 leading-snug ${
-                  inviteFlow ? inviteCardSubtextClassName : "text-sm text-ocean/90"
+                className={`mt-2 ${
+                  inviteFlow ? inviteEventLogisticsClassName : "text-sm leading-snug text-ocean/90"
                 }`}
               >
                 {ev.logistics}
               </p>
               <p
-                className={`mt-4 leading-relaxed ${
-                  inviteFlow ? inviteCardSubtextClassName : "text-sm text-ocean-deep/85"
+                className={`mt-4 ${
+                  inviteFlow
+                    ? inviteEventDescriptionClassName
+                    : "text-sm leading-relaxed text-ocean-deep/85"
                 }`}
               >
                 {ev.description}
@@ -337,14 +397,79 @@ export function DestinationSection({ inviteFlow = false }: { inviteFlow?: boolea
   );
 }
 
+function ProtectedGalleryTile({
+  src,
+  alt,
+  reveal,
+  storyFlow = false,
+  seaIndex = 0,
+}: {
+  src: string;
+  alt: string;
+  reveal?: boolean;
+  storyFlow?: boolean;
+  seaIndex?: number;
+}) {
+  const seaVariant = seaIndex % 7;
+
+  if (storyFlow) {
+    return (
+      <div
+        className={`gallery-sea-frame gallery-sea-glass gallery-sea-frame--${seaVariant} gallery-protected relative`}
+        onContextMenu={(e) => e.preventDefault()}
+      >
+        <img
+          src={src}
+          alt={alt}
+          className="gallery-protected__img gallery-sea-frame__photo"
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+          onDragStart={(e) => e.preventDefault()}
+        />
+        <div
+          className="absolute inset-0 z-[1] touch-manipulation rounded-[inherit]"
+          aria-hidden
+          onContextMenu={(e) => e.preventDefault()}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className="gallery-protected relative mb-4 block w-full overflow-hidden rounded-2xl ring-1 ring-white/15"
+      onContextMenu={(e) => e.preventDefault()}
+      {...(reveal ? { "data-reveal": true } : {})}
+    >
+      <img
+        src={src}
+        alt={alt}
+        className="gallery-protected__img w-full object-cover"
+        loading="lazy"
+        decoding="async"
+        draggable={false}
+        onDragStart={(e) => e.preventDefault()}
+      />
+      <div
+        className="absolute inset-0 z-[1] touch-manipulation"
+        aria-hidden
+        onContextMenu={(e) => e.preventDefault()}
+      />
+    </div>
+  );
+}
+
 export function GallerySection({ storyFlow = false }: { storyFlow?: boolean }) {
-  const [lightbox, setLightbox] = useState<string | null>(null);
   return (
     <SectionShell id="gallery" tone={storyFlow ? "sea" : "light"} storyFlow={storyFlow}>
       {storyFlow && (
-        <div className="mx-auto mb-8 max-w-3xl bg-transparent">
-          <p className={`eyebrow ${storyOceanEyebrowClassName}`}>Gallery</p>
-          <h2 className={storyOceanSectionTitleClassName}>Moments we treasure</h2>
+        <div className="mx-auto mb-6 max-w-3xl bg-transparent text-center md:mb-8">
+          <p className={`eyebrow ${storyOceanEyebrowClassName}`}>Our love story</p>
+          <h2 className={storyOceanSectionTitleClassName}>Gallery</h2>
+          <p className={`mt-3 text-sm ${storyOceanMutedClassName}`}>
+            Memories drifting on the tide — scroll the shore with us.
+          </p>
         </div>
       )}
       {!storyFlow && (
@@ -357,29 +482,25 @@ export function GallerySection({ storyFlow = false }: { storyFlow?: boolean }) {
           </h2>
         </>
       )}
-      <div className={`columns-1 gap-4 sm:columns-2 lg:columns-3 ${storyFlow ? "mt-4" : "mt-12"}`}>
-        {GALLERY.map((g) => (
-          <button
+      <div
+        className={
+          storyFlow
+            ? "gallery-protected-grid gallery-sea-grid mx-auto mt-2 max-w-[min(100%,22rem)] grid grid-cols-2 justify-items-center gap-3 px-1 sm:max-w-xl sm:gap-4 md:max-w-4xl md:grid-cols-3 md:gap-5 lg:max-w-5xl"
+            : `gallery-protected-grid columns-1 gap-4 sm:columns-2 lg:columns-3 mt-12`
+        }
+        onContextMenu={(e) => e.preventDefault()}
+      >
+        {GALLERY.map((g, index) => (
+          <ProtectedGalleryTile
             key={g.src}
-            type="button"
-            className="mb-4 block w-full overflow-hidden rounded-2xl ring-1 ring-white/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne"
-            onClick={() => setLightbox(g.src)}
-            {...(storyFlow ? {} : { "data-reveal": true })}
-          >
-            <img src={g.src} alt={g.alt} className="w-full object-cover" loading="lazy" />
-          </button>
+            src={g.src}
+            alt={g.alt}
+            reveal={!storyFlow}
+            storyFlow={storyFlow}
+            seaIndex={index}
+          />
         ))}
       </div>
-      {lightbox && (
-        <div
-          className="fixed inset-0 z-[120] flex items-center justify-center bg-midnight/85 p-6 backdrop-blur-sm"
-          onClick={() => setLightbox(null)}
-          role="dialog"
-          aria-modal
-        >
-          <img src={lightbox} alt="" className="max-h-[90vh] max-w-full rounded-lg object-contain" />
-        </div>
-      )}
     </SectionShell>
   );
 }
